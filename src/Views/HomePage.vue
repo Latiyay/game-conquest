@@ -50,43 +50,24 @@ onMounted(loadPreviewGames)
         Your Next Adventure Starts Here!
       </h1>
 
-      <p class="mx-auto mb-10 max-w-2xl text-lg">
-        Can't decide what to play? Game ConQuest can help you organize your game
-        library, find your next adventure, and make the most of the games you
-        have at home!
-      </p>
-
-      <div class="mb-16 flex flex-wrap justify-center gap-8">
-        <RouterLink
-          to="/vault"
-          class="rounded-xl bg-sky-200 px-8 py-4 font-semibold transition hover:bg-sky-300"
-        >
-          My ConQuest Vault
-        </RouterLink>
-
-        <RouterLink
-          to="/find"
-          class="rounded-xl bg-pink-300 px-8 py-4 font-semibold transition hover:bg-pink-400"
-        >
-          Find My ConQuest
-        </RouterLink>
-      </div>
-
       <!-- Game Preview Showcase -->
-      <section v-if="previewGames.length > 0" class="mb-16">
-        <h2 class="mb-3 text-2xl font-bold">Discover Your Next Adventure</h2>
-
+      <section v-if="previewGames.length > 0" class="mb-10">
         <p class="mb-6">Your next ConQuest could be just around the corner!</p>
 
-        <button
-          type="button"
-          @click="isPreviewPaused = !isPreviewPaused"
-          class="mb-3 rounded-lg bg-purple-200 px-4 py-2 text-sm font-semibold hover:bg-purple-300"
-        >
-          {{ isPreviewPaused ? 'Resume Scrolling' : 'Pause Scrolling' }}
-        </button>
-
         <div class="overflow-hidden rounded-xl bg-purple-100 p-4">
+          <div class="mb-2 flex justify-end">
+            <button
+              type="button"
+              @click="isPreviewPaused = !isPreviewPaused"
+              :aria-label="
+                isPreviewPaused ? 'Resume scrolling' : 'Pause scrolling'
+              "
+              :title="isPreviewPaused ? 'Resume scrolling' : 'Pause scrolling'"
+              class="flex h-8 w-8 items-center justify-center rounded-lg bg-purple-200 text-lg hover:bg-purple-300"
+            >
+              {{ isPreviewPaused ? '▶' : '⏸' }}
+            </button>
+          </div>
           <div
             class="game-preview-track flex gap-5"
             :class="{ 'preview-paused': isPreviewPaused }"
@@ -109,6 +90,28 @@ onMounted(loadPreviewGames)
           </div>
         </div>
       </section>
+
+      <p class="mx-auto mb-10 max-w-2xl text-lg">
+        Can't decide what to play? Game ConQuest can help you organize your game
+        library, find your next adventure, and make the most of the games you
+        have at home!
+      </p>
+
+      <div class="mb-16 flex flex-wrap justify-center gap-8">
+        <RouterLink
+          to="/vault"
+          class="rounded-xl bg-sky-200 px-8 py-4 font-semibold transition hover:bg-sky-300"
+        >
+          My ConQuest Vault
+        </RouterLink>
+
+        <RouterLink
+          to="/find"
+          class="rounded-xl bg-pink-300 px-8 py-4 font-semibold transition hover:bg-pink-400"
+        >
+          Find My ConQuest
+        </RouterLink>
+      </div>
 
       <h2 class="mb-8 text-2xl font-bold">How Game ConQuest Works</h2>
 
