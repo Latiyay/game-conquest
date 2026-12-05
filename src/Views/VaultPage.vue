@@ -123,20 +123,6 @@ function closeGameBrainSearch() {
 
 const { games } = storeToRefs(vaultStore)
 
-const savedGames = localStorage.getItem('gameConquestVault')
-
-if (savedGames !== null) {
-  try {
-    const parsedGames = JSON.parse(savedGames)
-
-    if (Array.isArray(parsedGames)) {
-      games.value = parsedGames
-    }
-  } catch (error) {
-    console.error('Unable to load saved games:', error)
-  }
-}
-
 const searchQuery = ref('')
 
 const showAddGameForm = ref(false)
@@ -462,13 +448,6 @@ const filteredGames = computed(() => {
           placeholder="Search for a game..."
           class="min-w-0 flex-1 rounded-lg border border-sky-200 bg-white px-5 py-3 outline-none focus:border-pink-300"
         />
-
-        <button
-          type="button"
-          class="rounded-lg bg-sky-200 px-6 py-3 font-semibold hover:bg-sky-300"
-        >
-          Search
-        </button>
 
         <button
           type="button"

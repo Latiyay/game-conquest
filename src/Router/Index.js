@@ -3,6 +3,7 @@ import HomePage from '../Views/HomePage.vue'
 import VaultPage from '../Views/VaultPage.vue'
 import FindPage from '../Views/FindPage.vue'
 import ResultPage from '../Views/ResultPage.vue'
+import StatsPage from '../Views/StatsPage.vue'
 
 const routes = [
   {
@@ -24,6 +25,11 @@ const routes = [
     path: '/result',
     name: 'result',
     component: ResultPage,
+  },
+  {
+    path: '/stats',
+    name: 'stats',
+    component: StatsPage,
   },
 ]
 

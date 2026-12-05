@@ -1,88 +1,177 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useVaultStore } from '../Stores/VaultStore.js'
 import { useGameBrainStore } from '../Stores/GameBrainStore.js'
+import { useRecommendationStore } from '../Stores/RecommendationStore.js'
 
 const route = useRoute()
 const vaultStore = useVaultStore()
 const gameBrainStore = useGameBrainStore()
+const recommendationStore = useRecommendationStore()
 
-const selectedTime = route.query.time || ''
-const selectedMood = route.query.mood || ''
 const selectedSource = route.query.source || 'vault'
+const selectedPlatform = route.query.platform || 'Any Platform'
+const selectedEnergy = route.query.energy || 'Surprise Me'
+const selectedMood = route.query.mood || 'Surprise Me'
+const selectedCompany = route.query.company || 'No Preference'
+const selectedTime = route.query.time || 'No Preference'
+
+const preferences = {
+  platform: selectedPlatform,
+  energy: selectedEnergy,
+  mood: selectedMood,
+  company: selectedCompany,
+  time: selectedTime,
+}
 
 const { games: vaultGames } = storeToRefs(vaultStore)
-const recommendedGame = ref(null)
 
-const matchingGames = ref([])
-const currentGameIndex = ref(0)
+const { recommendedGame, matchingGames, currentGameIndex } =
+  storeToRefs(recommendationStore)
 
 const isLoading = ref(false)
 const isAddingGame = ref(false)
 const apiError = ref('')
 
-const moodGenres = {
-  'Relaxing & Cozy': ['Simulation', 'Casual', 'Puzzle', 'Farming'],
-  'Adventure & Exploration': ['Adventure', 'Role Playing', 'RPG', 'Open World'],
-  'Action & Challenge': [
-    'Action',
-    'Shooter',
-    'Fighting',
-    'Platformer',
-    'Arcade',
-  ],
+const recommendationReasons = computed(() => {
+  const game = recommendedGame.value
+
+  if (!game) return []
+
+  const reasons = []
+
+  if (selectedPlatform !== 'Any Platform') {
+    reasons.push(`Available on your selected platform: ${selectedPlatform}.`)
+  }
+
+  if (game.energyScore > 0) {
+    reasons.push(`Matches your current energy: ${selectedEnergy}.`)
+  }
+
+  if (game.experienceScore > 0) {
+    reasons.push(`Matches your preferred experience: ${selectedMood}.`)
+  }
+
+  if (selectedCompany !== 'No Preference') {
+    reasons.push(
+      `Has play modes suited to your company preference: ${selectedCompany}.`,
+    )
+  }
+
+  if (game.timeScore >= 20) {
+    reasons.push(`Estimated playtime matches your preferred time commitment.`)
+  } else if (game.timeScore > 0) {
+    reasons.push(`Its genre suggests a suitable time commitment.`)
+  }
+
+  if (!reasons.length) {
+    reasons.push('Selected from games compatible with your preferences.')
+  }
+
+  return reasons
+})
+
+const discoveryQueries = {
+  'Relaxing & Cozy': ['Farming', 'Simulation', 'Puzzle'],
+
+  'Adventure & Exploration': ['Adventure', 'Exploration', 'Open World'],
+
+  'Action & Challenge': ['Action', 'Shooter', 'Platformer'],
+
+  'Strategy & Problem Solving': ['Strategy', 'Puzzle', 'Management'],
+
+  'Story & Immersion': ['RPG', 'Story', 'Fantasy'],
+
+  'Surprise Me': ['Adventure', 'Simulation', 'Strategy', 'Action', 'RPG'],
+}
+
+function getDiscoveryQueries() {
+  const queries = discoveryQueries[selectedMood] || []
+
+  if (selectedMood === 'Surprise Me') {
+    return [...queries].sort(() => Math.random() - 0.5).slice(0, 3)
+  }
+
+  return queries
 }
 
 async function getApiRecommendations() {
   isLoading.value = true
   apiError.value = ''
 
+  matchingGames.value = []
+  recommendedGame.value = null
+  currentGameIndex.value = 0
+
   try {
-    const genres = moodGenres[selectedMood] || []
-    const query = genres[0] || ''
+    const queries = getDiscoveryQueries()
 
-    const response = await fetch(
-      `/api/games?query=${encodeURIComponent(query)}`,
-    )
-
-    if (!response.ok) {
-      throw new Error('Unable to find game recommendations.')
-    }
-
-    const data = await response.json()
-
-    matchingGames.value = (data.results || [])
-      .filter((game) => {
-        const genre = (game.genre || '').toLowerCase()
-
-        const matchesMood = genres.some((item) =>
-          genre.includes(item.toLowerCase()),
+    // Search GameBrain using multiple search terms
+    const searchResults = await Promise.all(
+      queries.map(async (query) => {
+        const response = await fetch(
+          `/api/games?query=${encodeURIComponent(query)}`,
         )
 
-        const alreadyInVault = vaultGames.value.some(
+        if (!response.ok) {
+          throw new Error('Unable to search GameBrain.')
+        }
+
+        const data = await response.json()
+
+        return data.results || []
+      }),
+    )
+
+    // Combine results and remove duplicates
+    const uniqueGames = []
+
+    for (let i = 0; i < 10; i++) {
+      for (const results of searchResults) {
+        const game = results[i]
+
+        if (!game) continue
+
+        const alreadyIncluded = uniqueGames.some((item) => item.id === game.id)
+
+        if (!alreadyIncluded) {
+          uniqueGames.push(game)
+        }
+      }
+    }
+
+    // Exclude games already saved in the Vault
+    const newGames = uniqueGames.filter(
+      (game) =>
+        !vaultGames.value.some(
           (savedGame) =>
             savedGame.gameBrainId === game.id ||
             savedGame.title.toLowerCase() === game.name.toLowerCase(),
-        )
+        ),
+    )
 
-        return matchesMood && !alreadyInVault
-      })
+    // Limit detail requests to control API usage
+    const candidates = newGames.slice(0, 10)
 
-      .map((game) => ({
-        id: `gamebrain-${game.id}`,
-        gameBrainId: game.id,
-        title: game.name,
-        image: game.image,
-        genre: game.genre,
-        link: game.link,
-        year: game.year,
-        status: 'Want to Play',
-      }))
+    const detailedGames = []
 
-    currentGameIndex.value = 0
-    recommendedGame.value = matchingGames.value[0] || null
+    // Retrieve detailed game information
+    for (const game of candidates) {
+      const details = await gameBrainStore.getGameDetails(game.id)
+
+      if (details) {
+        detailedGames.push(details)
+      }
+    }
+
+    if (candidates.length && !detailedGames.length) {
+      throw new Error('Unable to retrieve game details.')
+    }
+
+    // Apply the five-question recommendation engine
+    recommendationStore.selectRecommendations(detailedGames, preferences)
   } catch (error) {
     apiError.value = error.message
   } finally {
@@ -96,27 +185,11 @@ onMounted(async () => {
     return
   }
 
-  matchingGames.value = vaultGames.value.filter((game) => {
-    const genre = (game.genre || '').toLowerCase()
-
-    const matchingGenres = moodGenres[selectedMood] || []
-
-    return matchingGenres.some((item) => genre.includes(item.toLowerCase()))
-  })
-
-  currentGameIndex.value = 0
-  recommendedGame.value = matchingGames.value[0] || null
+  recommendationStore.selectRecommendations(vaultGames.value, preferences)
 })
 
 function tryAnotherGame() {
-  if (matchingGames.value.length <= 1) {
-    return
-  }
-
-  currentGameIndex.value =
-    (currentGameIndex.value + 1) % matchingGames.value.length
-
-  recommendedGame.value = matchingGames.value[currentGameIndex.value]
+  recommendationStore.tryAnotherGame()
 }
 
 function playThisGame() {
@@ -130,7 +203,10 @@ function playThisGame() {
 
   vaultStore.updateStatus(game.id, 'Currently Playing')
 
-  recommendedGame.value = game
+  recommendedGame.value = {
+    ...recommendedGame.value,
+    status: 'Currently Playing',
+  }
 
   alert(`${game.title} is now marked as Currently Playing!`)
 }
@@ -228,25 +304,26 @@ async function addToVault() {
           </div>
         </div>
 
-        <p v-if="recommendedGame" class="mx-auto mb-4 max-w-xl">
-          <strong>Why this game?</strong>
-          You selected {{ selectedMood }} and have
-          {{ selectedTime.toLowerCase() }} to play.
+        <div v-if="recommendedGame" class="mx-auto mb-4 max-w-xl">
+          <strong>Why This Game?</strong>
 
-          {{ recommendedGame.title }} is recommended based on its genre.
-
-          {{
-            selectedSource === 'vault'
-              ? 'This game is already saved in your ConQuest Vault!'
-              : 'This game was discovered through GameBrain!'
-          }}
-        </p>
+          <ul class="mt-3 space-y-3 text-left">
+            <li
+              v-for="reason in recommendationReasons"
+              :key="reason"
+              class="flex items-start gap-3"
+            >
+              <span class="font-bold text-purple-600">✓</span>
+              <span>{{ reason }}</span>
+            </li>
+          </ul>
+        </div>
 
         <p v-else-if="!isLoading && !apiError" class="mx-auto mb-4 max-w-xl">
           {{
             selectedSource === 'vault'
-              ? 'No games in your ConQuest Vault match your selected mood. Try changing your answers or adding more games to your Vault!'
-              : 'No matching games were found through GameBrain. Try changing your answers!'
+              ? 'No games in your ConQuest Vault match your selected preferences. Try changing your answers, updating your game details, or adding more games to your Vault!'
+              : 'No matching games were found in the GameBrain results. Try changing your preferences to discover more games!'
           }}
         </p>
 

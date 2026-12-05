@@ -2,24 +2,36 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 
-const playTime = ref('')
-const gameMood = ref('')
 const gameSource = ref('vault')
+const gamePlatform = ref('')
+const gameEnergy = ref('')
+const gameMood = ref('')
+const gameCompany = ref('')
+const playTime = ref('')
 
 const router = useRouter()
 
 function findMyConQuest() {
-  if (!playTime.value || !gameMood.value) {
-    alert('Please answer both questions first!')
+  if (
+    !gamePlatform.value ||
+    !gameEnergy.value ||
+    !gameMood.value ||
+    !gameCompany.value ||
+    !playTime.value
+  ) {
+    alert('Please answer all five questions first!')
     return
   }
 
   router.push({
     path: '/result',
     query: {
-      time: playTime.value,
-      mood: gameMood.value,
       source: gameSource.value,
+      platform: gamePlatform.value,
+      energy: gameEnergy.value,
+      mood: gameMood.value,
+      company: gameCompany.value,
+      time: playTime.value,
     },
   })
 }
@@ -78,24 +90,27 @@ function findMyConQuest() {
               : 'Discover games through GameBrain based on your preferences.'
           }}
         </p>
-        <!-- Question 1 -->
-        <h2 class="mb-5 text-xl font-bold">
-          1. How much time do you have to play?
-        </h2>
+        <!-- Question 1: Platform -->
+        <h2 class="mb-5 text-xl font-bold">1. What are you playing on?</h2>
 
         <div class="mb-10 flex flex-wrap gap-4">
           <button
             v-for="option in [
-              'Under 30 minutes',
-              '30–60 minutes',
-              'Over 1 hour',
+              'PC',
+              'Nintendo Switch',
+              'Nintendo Switch 2',
+              'PlayStation',
+              'Xbox',
+              'Mobile',
+              'Any Platform',
             ]"
             :key="option"
             type="button"
-            @click="playTime = option"
+            @click="gamePlatform = option"
+            :aria-pressed="gamePlatform === option"
             class="rounded-lg px-5 py-3 transition"
             :class="
-              playTime === option
+              gamePlatform === option
                 ? 'bg-pink-300 ring-2 ring-slate-500'
                 : 'bg-white hover:bg-pink-100'
             "
@@ -103,10 +118,34 @@ function findMyConQuest() {
             {{ option }}
           </button>
         </div>
+        <!-- Question 2: Energy Level -->
+        <h2 class="mb-5 text-xl font-bold">2. How are you feeling today?</h2>
 
-        <!-- Question 2 -->
+        <div class="mb-10 flex flex-wrap gap-4">
+          <button
+            v-for="option in [
+              'Tired & Unwinding',
+              'Focused & Curious',
+              'Energetic & Competitive',
+              'Surprise Me',
+            ]"
+            :key="option"
+            type="button"
+            @click="gameEnergy = option"
+            :aria-pressed="gameEnergy === option"
+            class="rounded-lg px-5 py-3 transition"
+            :class="
+              gameEnergy === option
+                ? 'bg-pink-300 ring-2 ring-slate-500'
+                : 'bg-white hover:bg-pink-100'
+            "
+          >
+            {{ option }}
+          </button>
+        </div>
+        <!-- Question 3: Game Experience -->
         <h2 class="mb-5 text-xl font-bold">
-          2. What type of game are you in the mood for?
+          3. What kind of experience are you looking for?
         </h2>
 
         <div class="mb-10 flex flex-wrap gap-4">
@@ -115,13 +154,69 @@ function findMyConQuest() {
               'Relaxing & Cozy',
               'Adventure & Exploration',
               'Action & Challenge',
+              'Strategy & Problem Solving',
+              'Story & Immersion',
+              'Surprise Me',
             ]"
             :key="option"
             type="button"
             @click="gameMood = option"
+            :aria-pressed="gameMood === option"
             class="rounded-lg px-5 py-3 transition"
             :class="
               gameMood === option
+                ? 'bg-pink-300 ring-2 ring-slate-500'
+                : 'bg-white hover:bg-pink-100'
+            "
+          >
+            {{ option }}
+          </button>
+        </div>
+        <!-- Question 4: Playing With Others -->
+        <h2 class="mb-5 text-xl font-bold">4. Who are you playing with?</h2>
+
+        <div class="mb-10 flex flex-wrap gap-4">
+          <button
+            v-for="option in [
+              'Just Me',
+              'With a Friend',
+              'With a Group',
+              'No Preference',
+            ]"
+            :key="option"
+            type="button"
+            @click="gameCompany = option"
+            :aria-pressed="gameCompany === option"
+            class="rounded-lg px-5 py-3 transition"
+            :class="
+              gameCompany === option
+                ? 'bg-pink-300 ring-2 ring-slate-500'
+                : 'bg-white hover:bg-pink-100'
+            "
+          >
+            {{ option }}
+          </button>
+        </div>
+        <!-- Question 5: Time Investment -->
+        <h2 class="mb-5 text-xl font-bold">
+          5. How much time do you want to invest in a game?
+        </h2>
+
+        <div class="mb-10 flex flex-wrap gap-4">
+          <button
+            v-for="option in [
+              'Quick Experience',
+              'Moderate Commitment',
+              'Long-Term Adventure',
+              'No Preference',
+            ]"
+            :key="option"
+            type="button"
+            @click="playTime = option"
+            :aria-pressed="playTime === option"
+            class="rounded-lg px-5 py-3 transition"
+            :class="
+              playTime === option
                 ? 'bg-pink-300 ring-2 ring-slate-500'
                 : 'bg-white hover:bg-pink-100'
             "
