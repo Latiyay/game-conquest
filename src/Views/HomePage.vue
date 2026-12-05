@@ -1,3 +1,48 @@
+<script setup>
+import { ref, onMounted } from 'vue'
+
+const previewGames = ref([])
+
+const isPreviewPaused = ref(false)
+
+const previewQueries = [
+  'Adventure',
+  'Simulation',
+  'Action',
+  'Puzzle',
+  'Fantasy',
+  'Strategy',
+  'Racing',
+  'RPG',
+]
+
+async function loadPreviewGames() {
+  const randomIndex = Math.floor(Math.random() * previewQueries.length)
+
+  const query = previewQueries[randomIndex]
+
+  try {
+    const response = await fetch(
+      `/api/games?query=${encodeURIComponent(query)}`,
+    )
+
+    if (!response.ok) {
+      throw new Error('Unable to load game previews.')
+    }
+
+    const data = await response.json()
+
+    previewGames.value = (data.results || [])
+      .filter((game) => game.image && !game.adult_only)
+      .slice(0, 8)
+  } catch (error) {
+    console.error('Unable to load game previews:', error)
+  }
+}
+
+onMounted(loadPreviewGames)
+</script>
+
 <template>
   <main class="min-h-screen bg-[#FFF8FB] px-6 py-16 text-[#475569]">
     <div class="mx-auto max-w-5xl text-center">
@@ -27,6 +72,44 @@
         </RouterLink>
       </div>
 
+      <!-- Game Preview Showcase -->
+      <section v-if="previewGames.length > 0" class="mb-16">
+        <h2 class="mb-3 text-2xl font-bold">Discover Your Next Adventure</h2>
+
+        <p class="mb-6">Your next ConQuest could be just around the corner!</p>
+
+        <button
+          type="button"
+          @click="isPreviewPaused = !isPreviewPaused"
+          class="mb-3 rounded-lg bg-purple-200 px-4 py-2 text-sm font-semibold hover:bg-purple-300"
+        >
+          {{ isPreviewPaused ? 'Resume Scrolling' : 'Pause Scrolling' }}
+        </button>
+
+        <div class="overflow-hidden rounded-xl bg-purple-100 p-4">
+          <div
+            class="game-preview-track flex gap-5"
+            :class="{ 'preview-paused': isPreviewPaused }"
+          >
+            <div
+              v-for="(game, index) in [...previewGames, ...previewGames]"
+              :key="index"
+              class="w-40 shrink-0 rounded-xl bg-white p-3 shadow-sm"
+            >
+              <img
+                :src="game.image"
+                :alt="`${game.name} cover`"
+                class="h-48 w-full rounded-lg bg-sky-50 object-contain"
+              />
+
+              <h3 class="mt-3 text-sm font-semibold">
+                {{ game.name }}
+              </h3>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <h2 class="mb-8 text-2xl font-bold">How Game ConQuest Works</h2>
 
       <div class="grid gap-6 md:grid-cols-3">
@@ -48,3 +131,35 @@
     </div>
   </main>
 </template>
+
+<style scoped>
+.game-preview-track {
+  width: max-content;
+  padding-right: 1.25rem;
+  animation: scrollGames 40s linear infinite;
+}
+
+@keyframes scrollGames {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+.game-preview-track:hover,
+.preview-paused {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-preview-track {
+    animation: none;
+  }
+
+  section > div {
+    overflow-x: auto;
+  }
+}
+</style>
