@@ -3,22 +3,45 @@
     <nav
       class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4"
     >
-      <RouterLink to="/" class="text-2xl font-bold text-slate-600">
-        Game ConQuest
+      <!-- Game ConQuest Logo -->
+      <RouterLink to="/" class="text-2xl font-black text-slate-600 italic">
+        Game
+        <span class="border-b-4 border-pink-400 text-purple-600">
+          ConQuest
+        </span>
       </RouterLink>
 
-      <div class="flex flex-wrap gap-5 text-sm text-slate-600">
-        <RouterLink to="/" class="hover:text-pink-500"> Home </RouterLink>
+      <!-- Navigation Links -->
+      <div class="flex flex-wrap gap-5 text-sm font-semibold text-slate-600">
+        <RouterLink
+          to="/"
+          class="border-b-2 border-transparent pb-1 transition hover:text-purple-600"
+          exact-active-class="!border-pink-500"
+        >
+          Home
+        </RouterLink>
 
-        <RouterLink to="/vault" class="hover:text-pink-500">
+        <RouterLink
+          to="/vault"
+          class="border-b-2 border-transparent pb-1 transition hover:text-purple-600"
+          exact-active-class="!border-pink-500"
+        >
           My ConQuest Vault
         </RouterLink>
 
-        <RouterLink to="/find" class="hover:text-pink-500">
+        <RouterLink
+          to="/find"
+          class="border-b-2 border-transparent pb-1 transition hover:text-purple-600"
+          exact-active-class="!border-pink-500"
+        >
           Find My ConQuest
         </RouterLink>
 
-        <RouterLink to="/stats" class="hover:text-pink-500">
+        <RouterLink
+          to="/stats"
+          class="border-b-2 border-transparent pb-1 transition hover:text-purple-600"
+          exact-active-class="!border-pink-500"
+        >
           ConQuest Stats
         </RouterLink>
       </div>

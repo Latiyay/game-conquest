@@ -46,14 +46,12 @@ onMounted(loadPreviewGames)
 <template>
   <main class="min-h-screen bg-[#FFF8FB] px-6 py-16 text-[#475569]">
     <div class="mx-auto max-w-5xl text-center">
-      <h1 class="mb-8 text-4xl font-bold md:text-5xl">
-        Your Next Adventure Starts Here!
+      <h1 class="mb-2 text-4xl font-bold md:text-5xl">
+        Ready for Your Next ConQuest?
       </h1>
-
+      <p class="mb-6 text-2xl">Less Searching. More Playing.</p>
       <!-- Game Preview Showcase -->
       <section v-if="previewGames.length > 0" class="mb-10">
-        <p class="mb-6">Your next ConQuest could be just around the corner!</p>
-
         <div class="overflow-hidden rounded-xl bg-purple-100 p-4">
           <div class="mb-2 flex justify-end">
             <button
